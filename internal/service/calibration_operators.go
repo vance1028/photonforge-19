@@ -14,16 +14,16 @@ func (s *Service) RegisterCalibrationOperator(ctx context.Context, meta RequestM
 	if err := calibration_operator.Validate(); err != nil {
 		return domain.CalibrationOperator{}, err
 	}
-	repo, ok := s.repo.(interface {
-		CreateCalibrationOperatorOutsideTransaction(context.Context, domain.CalibrationOperator) error
-	})
-	if !ok {
-		return domain.CalibrationOperator{}, fmt.Errorf("calibration_operator repository unavailable")
-	}
-	if err := repo.CreateCalibrationOperatorOutsideTransaction(ctx, calibration_operator); err != nil {
-		return domain.CalibrationOperator{}, fmt.Errorf("register calibration_operator: %w", err)
-	}
 	err := s.repo.InTx(ctx, func(tx repository.Repository) error {
+		repo, ok := tx.(interface {
+			CreateCalibrationOperator(context.Context, domain.CalibrationOperator) error
+		})
+		if !ok {
+			return fmt.Errorf("calibration_operator repository unavailable")
+		}
+		if err := repo.CreateCalibrationOperator(ctx, calibration_operator); err != nil {
+			return fmt.Errorf("register calibration_operator: %w", err)
+		}
 		return tx.WriteAudit(ctx, audit(meta, "calibration_operator", calibration_operator.ID, "create", "success", nil))
 	})
 	if err != nil {

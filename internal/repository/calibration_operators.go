@@ -12,13 +12,6 @@ import (
 func (p *Postgres) CreateCalibrationOperator(ctx context.Context, calibration_operator domain.CalibrationOperator) error {
 	return createCalibrationOperator(ctx, p.pool, calibration_operator)
 }
-
-func (p *Postgres) CreateCalibrationOperatorOutsideTransaction(ctx context.Context, calibration_operator domain.CalibrationOperator) error {
-	if err := calibration_operator.Validate(); err != nil {
-		return err
-	}
-	return createCalibrationOperator(ctx, p.pool, calibration_operator)
-}
 func (t *transaction) CreateCalibrationOperator(ctx context.Context, calibration_operator domain.CalibrationOperator) error {
 	return createCalibrationOperator(ctx, t.tx, calibration_operator)
 }
